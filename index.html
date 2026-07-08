@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Y_EDUX - المنصة التعليمية الرائدة للدراسات الاجتماعية والتاريخ | الأستاذ يوسف علي">
+    <meta name="keywords" content="Y_EDUX, يوسف علي, دراسات اجتماعية, تاريخ, تعليم اونلاين, مرحلة اعدادية, مرحلة ثانوية">
+    <meta name="author" content="الأستاذ يوسف علي">
+    <meta name="theme-color" content="#0A1128">
+    <meta name="color-scheme" content="light dark">
+    <meta property="og:title" content="Y_EDUX | منصة الأستاذ يوسف علي التعليمية">
+    <meta property="og:description" content="منصة تعليمية متكاملة للدراسات الاجتماعية والتاريخ">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./assets/images/og-banner.jpg">
+    <title>Y_EDUX | منصة الأستاذ يوسف علي التعليمية</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    
+    <!-- Firebase SDK v10+ Modular (CDN) -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        window.firebaseApp = { initializeApp, getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile };
+        window.firebaseDb = { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp };
+        window.firebaseStorage = { getStorage, ref, uploadBytes, getDownloadURL };
+    </script>
+    
+    <!-- Core Stylesheets -->
+    <link rel="stylesheet" href="./css/styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
+</head>
+<body data-theme="light">
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SCREEN LOADER: Full-Page Initialization Overlay               -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="screen-loader" class="screen-loader" aria-hidden="true">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <div class="loader-logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="loader-logo-text">
+                    <span class="loader-brand-y">Y_</span><span class="loader-brand-edux">EDUX</span>
+                </div>
+            </div>
+            <div class="loader-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <p class="loader-message">جاري تحميل المنصة التعليمية...</p>
+            <div class="loader-progress-track">
+                <div class="loader-progress-bar" id="loader-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- NOTIFICATION SYSTEM: Toast Container                          -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="toast-container" class="toast-container" role="region" aria-label="إشعارات النظام"></div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- CONFIRMATION MODAL: Universal Dialog Overlay                  -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+        <div class="modal-container modal-container--sm">
+            <div class="modal-header">
+                <h3 id="confirm-modal-title" class="modal-title">تأكيد الإجراء</h3>
+                <button type="button" class="modal-close-btn" data-modal-close aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message" class="modal-message">هل أنت متأكد من هذا الإجراء؟</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="confirm-modal-cancel" class="btn btn--secondary">إلغاء</button>
+                <button type="button" id="confirm-modal-confirm" class="btn btn--primary">تأكيد</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- AUTHENTICATION MODAL: Login / Register / Role Selection       -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+        <div class="modal-container modal-container--auth">
+            <div class="auth-visual-panel">
+                <div class="auth-visual-overlay"></div>
+                <div class="auth-visual-content">
+                    <div class="auth-visual-logo">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span class="auth-visual-brand">Y_EDUX</span>
+                    </div>
+                    <h2 class="auth-visual-headline">رحلة تعليمية<br>إلى عالم جديد</h2>
+                    <p class="auth-visual-subtext">انضم إلى آلاف الطلاب في رحلة تعليمية ممتعة مع الأستاذ يوسف علي</p>
+                    <div class="auth-visual-features">
+                        <div class="auth-feature-item">
+                            <i class="fas fa-book-open"></i>
+                            <span>دروس تفاعلية</span>
+                        </div>
+                        <div class="auth-feature-item">
+                            <i class="fas fa-trophy"></i>
+                            <span>اختبارات gamified</span>
+                        </div>
+                        <div class="auth-feature-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>تتبع التقدم</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="auth-form-panel">
+                <button type="button" class="modal-close-btn" data-modal-close aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <!-- Auth Tabs -->
+                <div class="auth-tabs">
+                    <button type="button" class="auth-tab active" data-auth-tab="login">تسجيل الدخول</button>
+                    <button type="button" class="auth-tab" data-auth-tab="register">حساب جديد</button>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="login-email">البريد الإلكتروني</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-envelope form-input-icon"></i>
+                            <input type="email" id="login-email" class="form-input" placeholder="example@email.com" required autocomplete="email">
+                        </div>
+                        <span class="form-error" id="login-email-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="login-password">كلمة المرور</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-lock form-input-icon"></i>
+                            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" data-target="login-password" aria-label="إظهار كلمة المرور">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="form-error" id="login-password-error"></span>
+                    </div>
+                    <div class="form-options">
+                        <label class="form-checkbox-wrapper">
+                            <input type="checkbox" id="login-remember" class="form-checkbox">
+                            <span class="form-checkbox-custom"></span>
+                            <span class="form-checkbox-label">تذكرني</span>
+                        </label>
+                        <button type="button" class="form-link" id="forgot-password-link">نسيت كلمة المرور؟</button>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--block btn--lg" id="login-submit-btn">
+                        <span class="btn-text">تسجيل الدخول</span>
+                        <i class="fas fa-arrow-left btn-icon"></i>
+                        <div class="btn-loader" hidden><div class="btn-spinner"></div></div>
+                    </button>
+                </form>
+                
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form" novalidate hidden>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-fullname">الاسم الكامل</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-user form-input-icon"></i>
+                            <input type="text" id="reg-fullname" class="form-input" placeholder="الاسم رباعي" required autocomplete="name">
+                        </div>
+                        <span class="form-error" id="reg-fullname-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-email">البريد الإلكتروني</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-envelope form-input-icon"></i>
+                            <input type="email" id="reg-email" class="form-input" placeholder="example@email.com" required autocomplete="email">
+                        </div>
+                        <span class="form-error" id="reg-email-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-phone">رقم الهاتف</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-phone form-input-icon"></i>
+                            <input type="tel" id="reg-phone" class="form-input" placeholder="01xxxxxxxxx" required autocomplete="tel">
+                        </div>
+                        <span class="form-error" id="reg-phone-error"></span>
+                    </div>
+                    <div class="form-row form-row--2col">
+                        <div class="form-group">
+                            <label class="form-label" for="reg-stage">المرحلة الدراسية</label>
+                            <div class="form-select-wrapper">
+                                <i class="fas fa-school form-input-icon"></i>
+                                <select id="reg-stage" class="form-select" required>
+                                    <option value="" disabled selected>اختر المرحلة</option>
+                                    <option value="prep1">الإعدادية الأولى</option>
+                                    <option value="prep2">الإعدادية الثانية</option>
+                                    <option value="prep3">الإعدادية الثالثة</option>
+                                    <option value="sec1">الثانوية الأولى</option>
+                                    <option value="sec2">الثانوية الثانية</option>
+                                    <option value="sec3">الثانوية الثالثة</option>
+                                </select>
+                                <i class="fas fa-chevron-down form-select-arrow"></i>
+                            </div>
+                            <span class="form-error" id="reg-stage-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-role">نوع الحساب</label>
+                            <div class="form-select-wrapper">
+                                <i class="fas fa-user-tag form-input-icon"></i>
+                                <select id="reg-role" class="form-select" required>
+                                    <option value="" disabled selected>اختر النوع</option>
+                                    <option value="student">طالب</option>
+                                    <option value="parent">ولي أمر</option>
+                                </select>
+                                <i class="fas fa-chevron-down form-select-arrow"></i>
+                            </div>
+                            <span class="form-error" id="reg-role-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-password">كلمة المرور</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-lock form-input-icon"></i>
+                            <input type="password" id="reg-password" class="form-input" placeholder="8 أحرف على الأقل" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" data-target="reg-password" aria-label="إظهار كلمة المرور">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="password-strength">
+                            <div class="password-strength-bar"></div>
+                            <span class="password-strength-label"></span>
+                        </div>
+                        <span class="form-error" id="reg-password-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-password-confirm">تأكيد كلمة المرور</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-lock form-input-icon"></i>
+                            <input type="password" id="reg-password-confirm" class="form-input" placeholder="••••••••" required autocomplete="new-password">
+                        </div>
+                        <span class="form-error" id="reg-password-confirm-error"></span>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--block btn--lg" id="register-submit-btn">
+                        <span class="btn-text">إنشاء الحساب</span>
+                        <i class="fas fa-user-plus btn-icon"></i>
+                        <div class="btn-loader" hidden><div class="btn-spinner"></div></div>
+                    </button>
+                </form>
+                
+                <!-- Divider -->
+                <div class="auth-divider">
+                    <span class="auth-divider-text">أو</span>
+                </div>
+                
+                <!-- Social Login -->
+                <div class="auth-social">
+                    <button type="button" class="auth-social-btn auth-social-btn--google" id="google-login-btn">
+                        <svg class="auth-social-icon" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span>الدخول بحساب Google</span>
+                    </button>
+                </div>
+                
+                <p class="auth-terms">بتسجيل الدخول، أنت توافق على <a href="#" class="form-link">شروط الاستخدام</a> و <a href="#" class="form-link">سياسة الخصوصية</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- AI CHATBOT DRAWER: Intelligent Assistant Panel                -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="ai-chatbot-drawer" class="drawer drawer--right" role="dialog" aria-modal="true" aria-labelledby="ai-chatbot-title" hidden>
+        <div class="drawer-backdrop" data-drawer-close></div>
+        <div class="drawer-panel drawer-panel--chat">
+            <div class="drawer-header drawer-header--gradient">
+                <div class="drawer-header-content">
+                    <div class="ai-avatar">
+                        <div class="ai-avatar-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="ai-avatar-pulse"></div>
+                    </div>
+                    <div class="ai-header-info">
+                        <h3 id="ai-chatbot-title" class="drawer-title">مساعد Y_EDUX الذكي</h3>
+                        <span class="ai-status">
+                            <span class="ai-status-dot"></span>
+                            <span class="ai-status-text">متصل الآن</span>
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="drawer-close-btn" data-drawer-close aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="drawer-body drawer-body--chat">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-welcome">
+                        <div class="chat-welcome-icon">
+                            <i class="fas fa-sparkles"></i>
+                        </div>
+                        <h4 class="chat-welcome-title">مرحباً! أنا مساعد Y_EDUX</h4>
+                        <p class="chat-welcome-text">يمكنني مساعدتك في:
+                            <br>• الإجابة على أسئلة الدراسات الاجتماعية والتاريخ
+                            <br>• شرح الدروس بشكل مبسط
+                            <br>• التوصية بالدروس المناسبة لك
+                            <br>• مساعدتك في الاختبارات</p>
+                    </div>
+                    <div class="chat-message chat-message--ai">
+                        <div class="chat-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="chat-bubble">
+                            <p>أهلاً بك في Y_EDUX! 🎓 أنا هنا لمساعدتك في رحلتك التعليمية. كيف يمكنني مساعدتك اليوم؟</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-quick-actions" id="chat-quick-actions">
+                    <button type="button" class="chat-quick-btn" data-prompt="شرح درس اليوم">📚 شرح درس اليوم</button>
+                    <button type="button" class="chat-quick-btn" data-prompt="أسئلة مراجعة">✏️ أسئلة مراجعة</button>
+                    <button type="button" class="chat-quick-btn" data-prompt="نصائح للمذاكرة">💡 نصائح للمذاكرة</button>
+                </div>
+            </div>
+            <div class="drawer-footer drawer-footer--chat">
+                <form id="chat-form" class="chat-input-form">
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="chat-input" class="chat-input" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+                        <button type="submit" class="chat-send-btn" id="chat-send-btn" aria-label="إرسال">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- QUIZ MODAL: Gamified Assessment Interface                     -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="quiz-modal" class="modal-overlay modal-overlay--fullscreen" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" hidden>
+        <div class="modal-container modal-container--quiz">
+            <!-- Quiz Start Screen -->
+            <div id="quiz-start-screen" class="quiz-screen active">
+                <div class="quiz-hero">
+                    <div class="quiz-hero-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h2 id="quiz-modal-title" class="quiz-title">اختبار الدرس</h2>
+                    <p id="quiz-lesson-name" class="quiz-subtitle">اسم الدرس هنا</p>
+                </div>
+                <div class="quiz-info-grid">
+                    <div class="quiz-info-card">
+                        <i class="fas fa-question-circle"></i>
+                        <span class="quiz-info-value" id="quiz-total-questions">0</span>
+                        <span class="quiz-info-label">سؤال</span>
+                    </div>
+                    <div class="quiz-info-card">
+                        <i class="fas fa-clock"></i>
+                        <span class="quiz-info-value" id="quiz-time-limit">10</span>
+                        <span class="quiz-info-label">دقيقة</span>
+                    </div>
+                    <div class="quiz-info-card">
+                        <i class="fas fa-star"></i>
+                        <span class="quiz-info-value" id="quiz-passing-score">70%</span>
+                        <span class="quiz-info-label">للنجاح</span>
+                    </div>
+                </div>
+                <div class="quiz-rules">
+                    <h4><i class="fas fa-info-circle"></i> تعليمات الاختبار</h4>
+                    <ul>
+                        <li>اقرأ كل سؤال جيداً قبل الإجابة</li>
+                        <li>لديك وقت محدد لإنهاء الاختبار</li>
+                        <li>لا يمكنك الرجوع للسؤال السابق بعد الانتقال</li>
+                        <li>سيتم الإرسال التلقائي عند انتهاء الوقت</li>
+                    </ul>
+                </div>
+                <div class="quiz-actions">
+                    <button type="button" class="btn btn--secondary" data-modal-close>إلغاء</button>
+                    <button type="button" class="btn btn--primary btn--lg" id="quiz-start-btn">
+                        <i class="fas fa-play"></i>
+                        <span>بدء الاختبار</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quiz Active Screen -->
+            <div id="quiz-active-screen" class="quiz-screen" hidden>
+                <div class="quiz-header-bar">
+                    <div class="quiz-progress">
+                        <div class="quiz-progress-track">
+                            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+                        </div>
+                        <span class="quiz-progress-text">
+                            <span id="quiz-current-q">1</span> / <span id="quiz-total-q">10</span>
+                        </span>
+                    </div>
+                    <div class="quiz-timer" id="quiz-timer">
+                        <i class="fas fa-clock"></i>
+                        <span id="quiz-timer-display">10:00</span>
+                    </div>
+                </div>
+                <div class="quiz-question-area">
+                    <h3 class="quiz-question-text" id="quiz-question-text">نص السؤال هنا؟</h3>
+                </div>
+                <div class="quiz-options-grid" id="quiz-options-grid">
+                    <!-- Options injected dynamically -->
+                </div>
+                <div class="quiz-nav-bar">
+                    <button type="button" class="btn btn--secondary" id="quiz-exit-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>خروج</span>
+                    </button>
+                    <button type="button" class="btn btn--primary" id="quiz-next-btn" disabled>
+                        <span>التالي</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quiz Result Screen -->
+            <div id="quiz-result-screen" class="quiz-screen" hidden>
+                <div class="quiz-result-hero">
+                    <canvas id="confetti-canvas"></canvas>
+                    <div class="quiz-result-badge" id="quiz-result-badge">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h2 class="quiz-result-title" id="quiz-result-title">تهانينا!</h2>
+                    <p class="quiz-result-subtitle" id="quiz-result-subtitle">لقد اجتزت الاختبار بنجاح</p>
+                </div>
+                <div class="quiz-result-stats">
+                    <div class="quiz-stat-card quiz-stat-card--score">
+                        <span class="quiz-stat-value" id="quiz-score-value">85%</span>
+                        <span class="quiz-stat-label">النتيجة</span>
+                    </div>
+                    <div class="quiz-stat-card quiz-stat-card--correct">
+                        <span class="quiz-stat-value" id="quiz-correct-value">8/10</span>
+                        <span class="quiz-stat-label">إجابات صحيحة</span>
+                    </div>
+                    <div class="quiz-stat-card quiz-stat-card--time">
+                        <span class="quiz-stat-value" id="quiz-time-value">7:32</span>
+                        <span class="quiz-stat-label">الوقت المستغرق</span>
+                    </div>
+                </div>
+                <div class="quiz-result-actions">
+                    <button type="button" class="btn btn--secondary" data-modal-close>العودة للدروس</button>
+                    <button type="button" class="btn btn--primary" id="quiz-retry-btn">
+                        <i class="fas fa-redo"></i>
+                        <span>إعادة الاختبار</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- MAIN APPLICATION SHELL: Header + Content + Footer             -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="app-shell" class="app-shell">
+        
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MAIN HEADER: Navigation & Controls                         -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <header id="main-header" class="main-header">
+            <div class="header-container">
+                <!-- Logo -->
+                <a href="#" class="header-logo" data-navigate="home">
+                    <div class="logo-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-y">Y_</span><span class="logo-edux">EDUX</span>
+                    </div>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <nav class="header-nav" aria-label="التنقل الرئيسي">
+                    <ul class="nav-list">
+                        <li class="nav-item active">
+                            <a href="#" class="nav-link" data-navigate="home">
+                                <i class="fas fa-home"></i>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-navigate="lessons">
+                                <i class="fas fa-book-open"></i>
+                                <span>الدروس</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-navigate="timeline">
+                                <i class="fas fa-history"></i>
+                                <span>حائط الزمن</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-navigate="parent">
+                                <i class="fas fa-user-shield"></i>
+                                <span>ولي الأمر</span>
+                            </a>
+                        </li>
+                        <li class="nav-item nav-item--admin" hidden>
+                            <a href="#" class="nav-link" data-navigate="admin">
+                                <i class="fas fa-crown"></i>
+                                <span>لوحة التحكم</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <!-- Theme Toggle -->
+                    <button type="button" class="header-action-btn" id="theme-toggle" aria-label="تبديل الوضع">
+                        <i class="fas fa-moon theme-icon-dark"></i>
+                        <i class="fas fa-sun theme-icon-light"></i>
+                    </button>
+                    
+                    <!-- AI Chatbot Toggle -->
+                    <button type="button" class="header-action-btn header-action-btn--ai" id="ai-chatbot-toggle" aria-label="المساعد الذكي">
+                        <i class="fas fa-robot"></i>
+                        <span class="ai-indicator"></span>
+                    </button>
+                    
+                    <!-- Notifications -->
+                    <div class="header-notifications" id="header-notifications">
+                        <button type="button" class="header-action-btn" id="notifications-toggle" aria-label="الإشعارات">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notification-badge">0</span>
+                        </button>
+                        <div class="notifications-dropdown" id="notifications-dropdown" hidden>
+                            <div class="notifications-header">
+                                <h4>الإشعارات</h4>
+                                <button type="button" class="notifications-clear" id="notifications-clear">مسح الكل</button>
+                            </div>
+                            <div class="notifications-list" id="notifications-list">
+                                <div class="notifications-empty">
+                                    <i class="fas fa-bell-slash"></i>
+                                    <p>لا توجد إشعارات جديدة</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Auth Buttons -->
+                    <div class="header-auth" id="header-auth-guest">
+                        <button type="button" class="btn btn--ghost" data-modal-open="auth-modal" data-auth-tab="login">تسجيل الدخول</button>
+                        <button type="button" class="btn btn--primary" data-modal-open="auth-modal" data-auth-tab="register">حساب جديد</button>
+                    </div>
+                    
+                    <!-- User Menu (Authenticated) -->
+                    <div class="header-user" id="header-user" hidden>
+                        <button type="button" class="user-menu-toggle" id="user-menu-toggle" aria-label="قائمة المستخدم">
+                            <img src="" alt="" class="user-avatar" id="user-avatar-img" hidden>
+                            <div class="user-avatar-placeholder" id="user-avatar-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="user-name" id="header-user-name">المستخدم</span>
+                            <i class="fas fa-chevron-down user-menu-arrow"></i>
+                        </button>
+                        <div class="user-dropdown" id="user-dropdown" hidden>
+                            <div class="user-dropdown-header">
+                                <div class="user-dropdown-avatar">
+                                    <img src="" alt="" id="dropdown-avatar-img" hidden>
+                                    <div class="user-dropdown-avatar-placeholder" id="dropdown-avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <div class="user-dropdown-info">
+                                    <span class="user-dropdown-name" id="dropdown-user-name">اسم المستخدم</span>
+                                    <span class="user-dropdown-role" id="dropdown-user-role">طالب</span>
+                                </div>
+                            </div>
+                            <div class="user-dropdown-divider"></div>
+                            <ul class="user-dropdown-menu">
+                                <li>
+                                    <a href="#" data-navigate="profile">
+                                        <i class="fas fa-user-circle"></i>
+                                        <span>الملف الشخصي</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" data-navigate="my-progress">
+                                        <i class="fas fa-chart-line"></i>
+                                        <span>تقدمي</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" data-navigate="settings">
+                                        <i class="fas fa-cog"></i>
+                                        <span>الإعدادات</span>
+                                    </a>
+                                </li>
+                                <li class="user-dropdown-divider"></li>
+                                <li>
+                                    <button type="button" id="logout-btn" class="user-dropdown-logout">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        <span>تسجيل الخروج</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Menu Toggle -->
+                    <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="القائمة">
+                        <span class="hamburger-line"></span>
+                        <span class="hamburger-line"></span>
+                        <span class="hamburger-line"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-drawer" class="drawer drawer--left" hidden>
+            <div class="drawer-backdrop" data-drawer-close></div>
+            <div class="drawer-panel">
+                <div class="drawer-header drawer-header--brand">
+                    <div class="drawer-brand">
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <span class="drawer-brand-text">Y_EDUX</span>
+                    </div>
+                    <button type="button" class="drawer-close-btn" data-drawer-close aria-label="إغلاق">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="drawer-body">
+                    <nav class="mobile-nav" aria-label="التنقل المتنقل">
+                        <ul class="mobile-nav-list">
+                            <li class="mobile-nav-item active">
+                                <a href="#" class="mobile-nav-link" data-navigate="home" data-drawer-close>
+                                    <i class="fas fa-home"></i>
+                                    <span>الرئيسية</span>
+                                </a>
+                            </li>
+                            <li class="mobile-nav-item">
+                                <a href="#" class="mobile-nav-link" data-navigate="lessons" data-drawer-close>
+                                    <i class="fas fa-book-open"></i>
+                                    <span>الدروس</span>
+                                </a>
+                            </li>
+                            <li class="mobile-nav-item">
+                                <a href="#" class="mobile-nav-link" data-navigate="timeline" data-drawer-close>
+                                    <i class="fas fa-history"></i>
+                                    <span>حائط الزمن</span>
+                                </a>
+                            </li>
+                            <li class="mobile-nav-item">
+                                <a href="#" class="mobile-nav-link" data-navigate="parent" data-drawer-close>
+                                    <i class="fas fa-user-shield"></i>
+                                    <span>ولي الأمر</span>
+                                </a>
+                            </li>
+                            <li class="mobile-nav-item mobile-nav-item--admin" hidden>
+                                <a href="#" class="mobile-nav-link" data-navigate="admin" data-drawer-close>
+                                    <i class="fas fa-crown"></i>
+                                    <span>لوحة التحكم</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    <div class="drawer-divider"></div>
+                    <div class="drawer-section">
+                        <h5 class="drawer-section-title">روابط سريعة</h5>
+                        <ul class="drawer-links">
+                            <li>
+                                <a href="#" data-navigate="about">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>عن المنصة</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" data-navigate="contact">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>تواصل معنا</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="drawer-footer">
+                    <p class="drawer-footer-text">Y_EDUX © 2026</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MAIN CONTENT AREA: Dynamic View Container                  -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <main id="main-content" class="main-content">
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: HOME / LANDING PAGE                               -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-home" class="view view--home active">
+                
+                <!-- Hero Section -->
+                <div class="hero-section">
+                    <div class="hero-bg-pattern"></div>
+                    <div class="hero-particles" id="hero-particles"></div>
+                    <div class="hero-container">
+                        <div class="hero-content">
+                            <div class="hero-badge">
+                                <i class="fas fa-star"></i>
+                                <span>منصة الأستاذ يوسف علي التعليمية</span>
+                            </div>
+                            <h1 class="hero-title">
+                                <span class="hero-title-line">تعلم الدراسات الاجتماعية</span>
+                                <span class="hero-title-line hero-title-line--highlight">والتاريخ بأسلوب جديد</span>
+                            </h1>
+                            <p class="hero-description">
+                                منصة Y_EDUX توفر تجربة تعليمية تفاعلية مبتكرة للدراسات الاجتماعية للمرحلة الإعدادية والتاريخ للمرحلة الثانوية. انضم لرحلة تعليمية فريدة مع الأستاذ يوسف علي.
+                            </p>
+                            <div class="hero-actions">
+                                <button type="button" class="btn btn--primary btn--lg" data-modal-open="auth-modal" data-auth-tab="register">
+                                    <span>ابدأ رحلتك التعليمية</span>
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                                <button type="button" class="btn btn--outline btn--lg" data-scroll-to="features-section">
+                                    <i class="fas fa-play-circle"></i>
+                                    <span>اكتشف المزيد</span>
+                                </button>
+                            </div>
+                            <div class="hero-stats">
+                                <div class="hero-stat">
+                                    <span class="hero-stat-value" id="hero-stat-lessons">50+</span>
+                                    <span class="hero-stat-label">درس تفاعلي</span>
+                                </div>
+                                <div class="hero-stat-divider"></div>
+                                <div class="hero-stat">
+                                    <span class="hero-stat-value" id="hero-stat-students">1000+</span>
+                                    <span class="hero-stat-label">طالب نشط</span>
+                                </div>
+                                <div class="hero-stat-divider"></div>
+                                <div class="hero-stat">
+                                    <span class="hero-stat-value" id="hero-stat-quizzes">200+</span>
+                                    <span class="hero-stat-label">اختبار تفاعلي</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hero-visual">
+                            <div class="hero-image-wrapper">
+                                <div class="hero-image-glow"></div>
+                                <div class="hero-image-card hero-image-card--main">
+                                    <div class="hero-image-content">
+                                        <div class="hero-image-icon">
+                                            <i class="fas fa-book-reader"></i>
+                                        </div>
+                                        <h3 class="hero-image-title">دروس تفاعلية</h3>
+                                        <p class="hero-image-desc">محتوى غني مع فيديوهات شرح واختبارات تفاعلية</p>
+                                    </div>
+                                </div>
+                                <div class="hero-image-card hero-image-card--float hero-image-card--float-1">
+                                    <i class="fas fa-trophy"></i>
+                                    <span>نظام نقاط</span>
+                                </div>
+                                <div class="hero-image-card hero-image-card--float hero-image-card--float-2">
+                                    <i class="fas fa-clock"></i>
+                                    <span>تتبع الوقت</span>
+                                </div>
+                                <div class="hero-image-card hero-image-card--float hero-image-card--float-3">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span>تحليل الأداء</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-scroll-indicator">
+                        <div class="scroll-mouse">
+                            <div class="scroll-wheel"></div>
+                        </div>
+                        <span>اسحب للأسفل</span>
+                    </div>
+                </div>
+                
+                <!-- Features Section -->
+                <div id="features-section" class="features-section">
+                    <div class="section-container">
+                        <div class="section-header section-header--center">
+                            <span class="section-badge">مميزات المنصة</span>
+                            <h2 class="section-title">لماذا <span class="text-gradient">Y_EDUX</span>؟</h2>
+                            <p class="section-subtitle">منصة متكاملة توفر كل ما تحتاجه لتحقيق التفوق في الدراسات الاجتماعية والتاريخ</p>
+                        </div>
+                        <div class="features-grid">
+                            <div class="feature-card reveal-on-scroll">
+                                <div class="feature-card-icon feature-card-icon--blue">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <h3 class="feature-card-title">دروس فيديو تفاعلية</h3>
+                                <p class="feature-card-desc">شروحات مفصلة بالفيديو مع إمكانية الإيقاف والتقديم والتأخير حسب سرعتك</p>
+                            </div>
+                            <div class="feature-card reveal-on-scroll">
+                                <div class="feature-card-icon feature-card-icon--gold">
+                                    <i class="fas fa-gamepad"></i>
+                                </div>
+                                <h3 class="feature-card-title">اختبارات gamified</h3>
+                                <p class="feature-card-desc">اختبارات تفاعلية مع مؤقت ومؤثرات بصرية ونظام نقاط لتحفيزك على التعلم</p>
+                            </div>
+                            <div class="feature-card reveal-on-scroll">
+                                <div class="feature-card-icon feature-card-icon--green">
+                                    <i class="fas fa-project-diagram"></i>
+                                </div>
+                                <h3 class="feature-card-title">حائط الزمن التفاعلي</h3>
+                                <p class="feature-card-desc">استكشف الأحداث التاريخية بشكل تفاعلي على خط زمني مرئي وممتع</p>
+                            </div>
+                            <div class="feature-card reveal-on-scroll">
+                                <div class="feature-card-icon feature-card-icon--purple">
+                                    <i class="fas fa-chart-pie"></i>
+                                </div>
+                                <h3 class="feature-card-title">تقارير الأداء</h3>
+                                <p class="feature-card-desc">تتبع تقدمك بشكل مفصل مع رسوم بيانية وإحصائيات دقيقة</p>
+                            </div>
+                            <div class="feature-card reveal-on-scroll">
+                                <div class="feature-card-icon feature-card-icon--orange">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <h3 class="feature-card-title">متابعة أولياء الأمور</h3>
+                                <p class="feature-card-desc">نظام متخصص لأولياء الأمور لمتابعة تقدم أبنائهم والتواصل المباشر</p>
+                            </div>
+                            <div class="feature-card reveal-on-scroll">
+                                <div class="feature-card-icon feature-card-icon--red">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <h3 class="feature-card-title">مساعد ذكي بالذكاء الاصطناعي</h3>
+                                <p class="feature-card-desc">مساعدك الشخصي الذكي للإجابة على أسئلتك ومساعدتك في الدراسة</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stages Section -->
+                <div class="stages-section">
+                    <div class="section-container">
+                        <div class="section-header section-header--center">
+                            <span class="section-badge">المراحل الدراسية</span>
+                            <h2 class="section-title">اختر <span class="text-gradient">مرحلتك</span></h2>
+                            <p class="section-subtitle">محتوى مخصص لكل مرحلة دراسية يغطي المنهج بالكامل</p>
+                        </div>
+                        <div class="stages-grid">
+                            <div class="stage-card stage-card--prep reveal-on-scroll">
+                                <div class="stage-card-header">
+                                    <div class="stage-card-badge">المرحلة الإعدادية</div>
+                                    <div class="stage-card-icon">
+                                        <i class="fas fa-school"></i>
+                                    </div>
+                                </div>
+                                <h3 class="stage-card-title">الدراسات الاجتماعية</h3>
+                                <p class="stage-card-desc">محتوى شامل للدراسات الاجتماعية للمرحلة الإعدادية</p>
+                                <ul class="stage-card-grades">
+                                    <li class="stage-grade-item">
+                                        <span class="stage-grade-name">الصف الأول الإعدادي</span>
+                                        <span class="stage-grade-count">12 درس</span>
+                                    </li>
+                                    <li class="stage-grade-item">
+                                        <span class="stage-grade-name">الصف الثاني الإعدادي</span>
+                                        <span class="stage-grade-count">15 درس</span>
+                                    </li>
+                                    <li class="stage-grade-item">
+                                        <span class="stage-grade-name">الصف الثالث الإعدادي</span>
+                                        <span class="stage-grade-count">18 درس</span>
+                                    </li>
+                                </ul>
+                                <button type="button" class="btn btn--primary btn--block" data-navigate="lessons" data-filter="prep">
+                                    <span>استعرض الدروس</span>
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                            </div>
+                            <div class="stage-card stage-card--secondary reveal-on-scroll">
+                                <div class="stage-card-header">
+                                    <div class="stage-card-badge">المرحلة الثانوية</div>
+                                    <div class="stage-card-icon">
+                                        <i class="fas fa-university"></i>
+                                    </div>
+                                </div>
+                                <h3 class="stage-card-title">التاريخ</h3>
+                                <p class="stage-card-desc">محتوى متخصص لمادة التاريخ للمرحلة الثانوية</p>
+                                <ul class="stage-card-grades">
+                                    <li class="stage-grade-item">
+                                        <span class="stage-grade-name">الصف الأول الثانوي</span>
+                                        <span class="stage-grade-count">14 درس</span>
+                                    </li>
+                                    <li class="stage-grade-item">
+                                        <span class="stage-grade-name">الصف الثاني الثانوي</span>
+                                        <span class="stage-grade-count">16 درس</span>
+                                    </li>
+                                    <li class="stage-grade-item">
+                                        <span class="stage-grade-name">الصف الثالث الثانوي</span>
+                                        <span class="stage-grade-count">20 درس</span>
+                                    </li>
+                                </ul>
+                                <button type="button" class="btn btn--primary btn--block" data-navigate="lessons" data-filter="secondary">
+                                    <span>استعرض الدروس</span>
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Teacher Profile Section -->
+                <div class="teacher-section">
+                    <div class="section-container">
+                        <div class="teacher-card reveal-on-scroll">
+                            <div class="teacher-visual">
+                                <div class="teacher-image-wrapper">
+                                    <div class="teacher-image-placeholder">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                    <div class="teacher-badge">
+                                        <i class="fas fa-certificate"></i>
+                                        <span>أستاذ خبير</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="teacher-content">
+                                <span class="teacher-label">مؤسس المنصة</span>
+                                <h2 class="teacher-name">الأستاذ / يوسف علي</h2>
+                                <p class="teacher-bio">
+                                    مدرس متخصص في الدراسات الاجتماعية للمرحلة الإعدادية والتاريخ للمرحلة الثانوية. يقدم خبرة واسعة في تبسيط المفاهيم التاريخية والجغرافية بطريقة مبتكرة وتفاعلية تجعل التعلم رحلة ممتعة.
+                                </p>
+                                <div class="teacher-contact">
+                                    <a href="https://wa.me/201034288343" target="_blank" rel="noopener noreferrer" class="teacher-contact-item teacher-contact-item--whatsapp">
+                                        <i class="fab fa-whatsapp"></i>
+                                        <span>+201034288343</span>
+                                    </a>
+                                    <a href="https://www.facebook.com/MR.Youssef.ali.sayed" target="_blank" rel="noopener noreferrer" class="teacher-contact-item teacher-contact-item--facebook">
+                                        <i class="fab fa-facebook"></i>
+                                        <span>MR.Youssef.ali.sayed</span>
+                                    </a>
+                                </div>
+                                <a href="#" class="btn btn--primary" data-navigate="contact">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>تواصل معي</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CTA Section -->
+                <div class="cta-section">
+                    <div class="cta-bg-pattern"></div>
+                    <div class="section-container">
+                        <div class="cta-card reveal-on-scroll">
+                            <div class="cta-content">
+                                <h2 class="cta-title">ابدأ رحلتك التعليمية اليوم</h2>
+                                <p class="cta-desc">انضم إلى آلاف الطلاب الذين يتعلمون بشكل تفاعلي وممتع على منصة Y_EDUX</p>
+                                <div class="cta-actions">
+                                    <button type="button" class="btn btn--light btn--lg" data-modal-open="auth-modal" data-auth-tab="register">
+                                        <span>سجل مجاناً</span>
+                                        <i class="fas fa-arrow-left"></i>
+                                    </button>
+                                    <a href="https://wa.me/201034288343" target="_blank" rel="noopener noreferrer" class="btn btn--outline-light btn--lg">
+                                        <i class="fab fa-whatsapp"></i>
+                                        <span>تواصل واتساب</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="cta-visual">
+                                <div class="cta-icon">
+                                    <i class="fas fa-rocket"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: LESSONS CATALOG                                   -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-lessons" class="view view--lessons" hidden>
+                <div class="page-header">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">الدروس</h1>
+                        <p class="page-header-subtitle">استكشف مكتبة الدروس التفاعلية</p>
+                    </div>
+                </div>
+                <div class="section-container">
+                    <!-- Filters -->
+                    <div class="lessons-filters">
+                        <div class="filter-group">
+                            <label class="filter-label">المرحلة:</label>
+                            <div class="filter-buttons" id="stage-filters">
+                                <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+                                <button type="button" class="filter-btn" data-filter="prep">إعدادي</button>
+                                <button type="button" class="filter-btn" data-filter="secondary">ثانوي</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">الصف:</label>
+                            <div class="filter-buttons" id="grade-filters">
+                                <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+                                <button type="button" class="filter-btn" data-filter="prep1">أولى إعدادي</button>
+                                <button type="button" class="filter-btn" data-filter="prep2">ثانية إعدادي</button>
+                                <button type="button" class="filter-btn" data-filter="prep3">ثالثة إعدادي</button>
+                                <button type="button" class="filter-btn" data-filter="sec1">أولى ثانوي</button>
+                                <button type="button" class="filter-btn" data-filter="sec2">ثانية ثانوي</button>
+                                <button type="button" class="filter-btn" data-filter="sec3">ثالثة ثانوي</button>
+                            </div>
+                        </div>
+                        <div class="filter-search">
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-search form-input-icon"></i>
+                                <input type="text" id="lessons-search" class="form-input" placeholder="ابحث في الدروس...">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Lessons Grid -->
+                    <div class="lessons-grid" id="lessons-grid">
+                        <!-- Skeleton Loader (shown while loading) -->
+                        <div class="lesson-skeleton skeleton-card">
+                            <div class="skeleton skeleton-image"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton skeleton-title"></div>
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text--short"></div>
+                                <div class="skeleton-footer">
+                                    <div class="skeleton skeleton-badge"></div>
+                                    <div class="skeleton skeleton-btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lesson-skeleton skeleton-card">
+                            <div class="skeleton skeleton-image"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton skeleton-title"></div>
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text--short"></div>
+                                <div class="skeleton-footer">
+                                    <div class="skeleton skeleton-badge"></div>
+                                    <div class="skeleton skeleton-btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lesson-skeleton skeleton-card">
+                            <div class="skeleton skeleton-image"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton skeleton-title"></div>
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text--short"></div>
+                                <div class="skeleton-footer">
+                                    <div class="skeleton skeleton-badge"></div>
+                                    <div class="skeleton skeleton-btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lesson-skeleton skeleton-card">
+                            <div class="skeleton skeleton-image"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton skeleton-title"></div>
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text--short"></div>
+                                <div class="skeleton-footer">
+                                    <div class="skeleton skeleton-badge"></div>
+                                    <div class="skeleton skeleton-btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lesson-skeleton skeleton-card">
+                            <div class="skeleton skeleton-image"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton skeleton-title"></div>
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text--short"></div>
+                                <div class="skeleton-footer">
+                                    <div class="skeleton skeleton-badge"></div>
+                                    <div class="skeleton skeleton-btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lesson-skeleton skeleton-card">
+                            <div class="skeleton skeleton-image"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton skeleton-title"></div>
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text--short"></div>
+                                <div class="skeleton-footer">
+                                    <div class="skeleton skeleton-badge"></div>
+                                    <div class="skeleton skeleton-btn"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div class="lessons-empty" id="lessons-empty" hidden>
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h3 class="empty-state-title">لا توجد دروس مطابقة</h3>
+                            <p class="empty-state-desc">جرب تغيير عوامل التصفية أو البحث بكلمات مختلفة</p>
+                            <button type="button" class="btn btn--primary" id="lessons-reset-filters">
+                                <i class="fas fa-redo"></i>
+                                <span>إعادة ضبط الفلاتر</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: LESSON DETAIL (Video + Content + Quiz)            -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-lesson" class="view view--lesson" hidden>
+                <div class="lesson-layout">
+                    <!-- Lesson Sidebar -->
+                    <aside class="lesson-sidebar" id="lesson-sidebar">
+                        <div class="lesson-sidebar-header">
+                            <button type="button" class="lesson-sidebar-back" data-navigate="lessons">
+                                <i class="fas fa-arrow-right"></i>
+                                <span>العودة للدروس</span>
+                            </button>
+                            <h3 class="lesson-sidebar-title">محتوى الدرس</h3>
+                        </div>
+                        <div class="lesson-sidebar-nav" id="lesson-sidebar-nav">
+                            <button type="button" class="lesson-nav-item active" data-lesson-section="video">
+                                <i class="fas fa-play-circle"></i>
+                                <span>فيديو الشرح</span>
+                            </button>
+                            <button type="button" class="lesson-nav-item" data-lesson-section="content">
+                                <i class="fas fa-file-alt"></i>
+                                <span>محتوى الدرس</span>
+                            </button>
+                            <button type="button" class="lesson-nav-item" data-lesson-section="timeline">
+                                <i class="fas fa-history"></i>
+                                <span>حائط الزمن</span>
+                            </button>
+                            <button type="button" class="lesson-nav-item" data-lesson-section="quiz">
+                                <i class="fas fa-question-circle"></i>
+                                <span>الاختبار</span>
+                            </button>
+                        </div>
+                    </aside>
+                    
+                    <!-- Lesson Main Content -->
+                    <div class="lesson-main">
+                        <!-- Video Section -->
+                        <div id="lesson-section-video" class="lesson-section active">
+                            <div class="video-player-container">
+                                <div class="video-player-wrapper">
+                                    <div id="video-placeholder" class="video-placeholder">
+                                        <div class="video-placeholder-icon">
+                                            <i class="fas fa-play-circle"></i>
+                                        </div>
+                                        <p class="video-placeholder-text">سيتم تحميل الفيديو هنا</p>
+                                    </div>
+                                    <iframe id="lesson-video-player" class="lesson-video-player" src="" title="فيديو الدرس" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen hidden></iframe>
+                                </div>
+                                <div class="video-info">
+                                    <h2 class="video-title" id="lesson-video-title">عنوان الدرس</h2>
+                                    <div class="video-meta">
+                                        <span class="video-meta-item">
+                                            <i class="fas fa-clock"></i>
+                                            <span id="lesson-video-duration">--:--</span>
+                                        </span>
+                                        <span class="video-meta-item">
+                                            <i class="fas fa-calendar"></i>
+                                            <span id="lesson-video-date">--/--/----</span>
+                                        </span>
+                                        <span class="video-meta-item video-meta-item--stage" id="lesson-stage-badge">
+                                            <i class="fas fa-tag"></i>
+                                            <span>المرحلة</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Content Section -->
+                        <div id="lesson-section-content" class="lesson-section" hidden>
+                            <div class="lesson-content-wrapper">
+                                <div class="lesson-content-header">
+                                    <h2 class="lesson-content-title" id="lesson-content-title">عنوان الدرس</h2>
+                                    <div class="lesson-content-actions">
+                                        <button type="button" class="btn btn--secondary btn--sm" id="lesson-print-btn">
+                                            <i class="fas fa-print"></i>
+                                            <span>طباعة</span>
+                                        </button>
+                                        <button type="button" class="btn btn--secondary btn--sm" id="lesson-font-size-btn">
+                                            <i class="fas fa-font"></i>
+                                            <span>حجم الخط</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <article class="lesson-content-body" id="lesson-content-body">
+                                    <!-- Rich content injected dynamically -->
+                                    <div class="lesson-content-placeholder">
+                                        <div class="skeleton skeleton-text"></div>
+                                        <div class="skeleton skeleton-text"></div>
+                                        <div class="skeleton skeleton-text--short"></div>
+                                        <div class="skeleton skeleton-text"></div>
+                                        <div class="skeleton skeleton-text"></div>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                        
+                        <!-- Timeline Section -->
+                        <div id="lesson-section-timeline" class="lesson-section" hidden>
+                            <div class="timeline-section-wrapper">
+                                <div class="timeline-header">
+                                    <h2 class="timeline-title">
+                                        <i class="fas fa-history"></i>
+                                        حائط الزمن التفاعلي
+                                    </h2>
+                                    <p class="timeline-desc">استكشف الأحداث التاريخية المذكورة في هذا الدرس</p>
+                                </div>
+                                <div class="timeline-container" id="timeline-container">
+                                    <div class="timeline-track" id="timeline-track">
+                                        <!-- Timeline nodes injected dynamically -->
+                                    </div>
+                                </div>
+                                <div class="timeline-tooltip" id="timeline-tooltip">
+                                    <div class="timeline-tooltip-year" id="timeline-tooltip-year"></div>
+                                    <div class="timeline-tooltip-title" id="timeline-tooltip-title"></div>
+                                    <div class="timeline-tooltip-desc" id="timeline-tooltip-desc"></div>
+                                </div>
+                                <div class="timeline-empty" id="timeline-empty" hidden>
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">
+                                            <i class="fas fa-history"></i>
+                                        </div>
+                                        <h3 class="empty-state-title">لا توجد أحداث تاريخية</h3>
+                                        <p class="empty-state-desc">لا يحتوي هذا الدرس على أحداث تاريخية مسجلة</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quiz Section -->
+                        <div id="lesson-section-quiz" class="lesson-section" hidden>
+                            <div class="quiz-intro-wrapper">
+                                <div class="quiz-intro-card">
+                                    <div class="quiz-intro-icon">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </div>
+                                    <h2 class="quiz-intro-title">اختبر فهمك</h2>
+                                    <p class="quiz-intro-desc">أجب على الأسئلة التالية لاختبار فهمك للدرس. يتكون الاختبار من عدة أسئلة متعددة الخيارات.</p>
+                                    <div class="quiz-intro-meta" id="quiz-intro-meta">
+                                        <div class="quiz-intro-stat">
+                                            <i class="fas fa-question-circle"></i>
+                                            <span id="quiz-intro-count">0 أسئلة</span>
+                                        </div>
+                                        <div class="quiz-intro-stat">
+                                            <i class="fas fa-clock"></i>
+                                            <span id="quiz-intro-time">10 دقائق</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn--primary btn--lg" id="lesson-launch-quiz-btn">
+                                        <i class="fas fa-play"></i>
+                                        <span>بدء الاختبار</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: INTERACTIVE TIMELINE (Global)                     -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-timeline" class="view view--timeline" hidden>
+                <div class="page-header page-header--timeline">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">
+                            <i class="fas fa-history"></i>
+                            حائط الزمن التفاعلي
+                        </h1>
+                        <p class="page-header-subtitle">استكشف الأحداث التاريخية عبر العصور</p>
+                    </div>
+                </div>
+                <div class="section-container">
+                    <!-- Timeline Filters -->
+                    <div class="timeline-filters">
+                        <div class="filter-group">
+                            <label class="filter-label">العصر:</label>
+                            <div class="filter-buttons" id="era-filters">
+                                <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+                                <button type="button" class="filter-btn" data-filter="ancient">العصور القديمة</button>
+                                <button type="button" class="filter-btn" data-filter="islamic">العصر الإسلامي</button>
+                                <button type="button" class="filter-btn" data-filter="modern">العصر الحديث</button>
+                                <button type="button" class="filter-btn" data-filter="contemporary">العصر المعاصر</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Global Timeline -->
+                    <div class="global-timeline" id="global-timeline">
+                        <div class="global-timeline-line">
+                            <div class="global-timeline-progress" id="global-timeline-progress"></div>
+                        </div>
+                        <div class="global-timeline-events" id="global-timeline-events">
+                            <!-- Events injected dynamically -->
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Detail Panel -->
+                    <div class="timeline-detail-panel" id="timeline-detail-panel" hidden>
+                        <div class="timeline-detail-card">
+                            <button type="button" class="timeline-detail-close" id="timeline-detail-close">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <div class="timeline-detail-year" id="timeline-detail-year"></div>
+                            <h3 class="timeline-detail-title" id="timeline-detail-title"></h3>
+                            <p class="timeline-detail-desc" id="timeline-detail-desc"></p>
+                            <div class="timeline-detail-lesson" id="timeline-detail-lesson"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: PARENT WATCHTOWER                                 -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-parent" class="view view--parent" hidden>
+                <div class="page-header page-header--parent">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">
+                            <i class="fas fa-user-shield"></i>
+                            بوابة ولي الأمر
+                        </h1>
+                        <p class="page-header-subtitle">تابع تقدم ابنك الدراسي بشكل مفصل</p>
+                    </div>
+                </div>
+                <div class="section-container">
+                    <!-- Parent Lookup Form -->
+                    <div id="parent-lookup-form" class="parent-lookup">
+                        <div class="lookup-card">
+                            <div class="lookup-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h2 class="lookup-title">أدخل كود تتبع الطالب</h2>
+                            <p class="lookup-desc">أدخل الكود المكون من 12 حرفاً والذي تم تزويدك به لمتابعة تقدم ابنك</p>
+                            <form id="student-lookup-form" class="lookup-form" novalidate>
+                                <div class="form-group">
+                                    <div class="form-input-wrapper form-input-wrapper--code">
+                                        <i class="fas fa-id-card form-input-icon"></i>
+                                        <input type="text" id="student-tracking-id" class="form-input form-input--code" placeholder="XXXX-XXXX-XXXX" maxlength="14" required>
+                                    </div>
+                                    <span class="form-error" id="tracking-id-error"></span>
+                                </div>
+                                <button type="submit" class="btn btn--primary btn--lg btn--block" id="lookup-submit-btn">
+                                    <span class="btn-text">عرض التقرير</span>
+                                    <i class="fas fa-search btn-icon"></i>
+                                    <div class="btn-loader" hidden><div class="btn-spinner"></div></div>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Parent Dashboard (shown after lookup) -->
+                    <div id="parent-dashboard" class="parent-dashboard" hidden>
+                        <!-- Student Header Card -->
+                        <div class="student-header-card">
+                            <div class="student-header-info">
+                                <div class="student-avatar">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                                <div class="student-header-details">
+                                    <h2 class="student-name" id="parent-student-name">اسم الطالب</h2>
+                                    <span class="student-meta" id="parent-student-meta">الصف الأول الإعدادي</span>
+                                </div>
+                            </div>
+                            <div class="student-header-stats">
+                                <div class="student-header-stat">
+                                    <span class="student-header-stat-value" id="parent-overall-progress">0%</span>
+                                    <span class="student-header-stat-label">التقدم الكلي</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Section -->
+                        <div class="parent-section">
+                            <h3 class="parent-section-title">
+                                <i class="fas fa-chart-pie"></i>
+                                التقدم في المنهج
+                            </h3>
+                            <div class="progress-overview">
+                                <div class="progress-ring-wrapper">
+                                    <svg class="progress-ring" viewBox="0 0 120 120">
+                                        <circle class="progress-ring-bg" cx="60" cy="60" r="54"/>
+                                        <circle class="progress-ring-fill" id="progress-ring-fill" cx="60" cy="60" r="54" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                                    </svg>
+                                    <div class="progress-ring-value" id="progress-ring-value">0%</div>
+                                </div>
+                                <div class="progress-details">
+                                    <div class="progress-detail-item">
+                                        <span class="progress-detail-label">الدروس المكتملة</span>
+                                        <span class="progress-detail-value" id="parent-completed-lessons">0 / 0</span>
+                                    </div>
+                                    <div class="progress-detail-item">
+                                        <span class="progress-detail-label">الاختبارات المجتازة</span>
+                                        <span class="progress-detail-value" id="parent-passed-quizzes">0 / 0</span>
+                                    </div>
+                                    <div class="progress-detail-item">
+                                        <span class="progress-detail-label">متوسط النتائج</span>
+                                        <span class="progress-detail-value" id="parent-avg-score">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Chart -->
+                        <div class="parent-section">
+                            <h3 class="parent-section-title">
+                                <i class="fas fa-chart-line"></i>
+                                أدء الاختبارات
+                            </h3>
+                            <div class="performance-chart-wrapper">
+                                <div class="performance-chart" id="performance-chart">
+                                    <!-- CSS-only line chart rendered here -->
+                                    <div class="chart-y-axis">
+                                        <span>100%</span>
+                                        <span>75%</span>
+                                        <span>50%</span>
+                                        <span>25%</span>
+                                        <span>0%</span>
+                                    </div>
+                                    <div class="chart-plot-area" id="chart-plot-area">
+                                        <div class="chart-grid-lines">
+                                            <div class="chart-grid-line"></div>
+                                            <div class="chart-grid-line"></div>
+                                            <div class="chart-grid-line"></div>
+                                            <div class="chart-grid-line"></div>
+                                            <div class="chart-grid-line"></div>
+                                        </div>
+                                        <div class="chart-bars" id="chart-bars">
+                                            <!-- Bars injected dynamically -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-x-axis" id="chart-x-axis">
+                                    <!-- X labels injected dynamically -->
+                                </div>
+                            </div>
+                            <div class="performance-empty" id="performance-empty" hidden>
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <h4 class="empty-state-title">لا توجد اختبارات بعد</h4>
+                                    <p class="empty-state-desc">الطالب لم يتم اختباره بعد</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Activity -->
+                        <div class="parent-section">
+                            <h3 class="parent-section-title">
+                                <i class="fas fa-list-alt"></i>
+                                النشاط الأخير
+                            </h3>
+                            <div class="activity-list" id="activity-list">
+                                <!-- Activity items injected dynamically -->
+                            </div>
+                        </div>
+                        
+                        <!-- WhatsApp Bridge -->
+                        <div class="parent-section">
+                            <div class="whatsapp-bridge-card">
+                                <div class="whatsapp-bridge-content">
+                                    <div class="whatsapp-bridge-icon">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </div>
+                                    <div class="whatsapp-bridge-info">
+                                        <h4 class="whatsapp-bridge-title">تواصل مع الأستاذ يوسف علي</h4>
+                                        <p class="whatsapp-bridge-desc">أرسل تقرير تقدم ابنك مباشرة عبر واتساب للحصول على استشارة ونصائح</p>
+                                    </div>
+                                </div>
+                                <a href="#" id="whatsapp-bridge-link" class="btn btn--whatsapp" target="_blank" rel="noopener noreferrer">
+                                    <i class="fab fa-whatsapp"></i>
+                                    <span>إرسال التقرير عبر واتساب</span>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Lookup Another -->
+                        <div class="parent-section parent-section--center">
+                            <button type="button" class="btn btn--secondary" id="parent-new-lookup">
+                                <i class="fas fa-search"></i>
+                                <span>بحث عن طالب آخر</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: ADMIN DASHBOARD (CMS Tower)                       -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-admin" class="view view--admin" hidden>
+                <div class="admin-layout">
+                    <!-- Admin Sidebar -->
+                    <aside class="admin-sidebar" id="admin-sidebar">
+                        <div class="admin-sidebar-brand">
+                            <div class="logo-icon">
+                                <i class="fas fa-crown"></i>
+                            </div>
+                            <span class="admin-sidebar-brand-text">لوحة التحكم</span>
+                        </div>
+                        <nav class="admin-sidebar-nav" aria-label="التنقل الإداري">
+                            <ul class="admin-nav-list">
+                                <li class="admin-nav-item active">
+                                    <a href="#" class="admin-nav-link" data-admin-tab="dashboard">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>لوحة المؤشرات</span>
+                                    </a>
+                                </li>
+                                <li class="admin-nav-item">
+                                    <a href="#" class="admin-nav-link" data-admin-tab="lessons">
+                                        <i class="fas fa-book"></i>
+                                        <span>إدارة الدروس</span>
+                                    </a>
+                                </li>
+                                <li class="admin-nav-item">
+                                    <a href="#" class="admin-nav-link" data-admin-tab="quizzes">
+                                        <i class="fas fa-question-circle"></i>
+                                        <span>إدارة الاختبارات</span>
+                                    </a>
+                                </li>
+                                <li class="admin-nav-item">
+                                    <a href="#" class="admin-nav-link" data-admin-tab="students">
+                                        <i class="fas fa-users"></i>
+                                        <span>الطلاب</span>
+                                    </a>
+                                </li>
+                                <li class="admin-nav-item">
+                                    <a href="#" class="admin-nav-link" data-admin-tab="submissions">
+                                        <i class="fas fa-clipboard-list"></i>
+                                        <span>النتائج</span>
+                                    </a>
+                                </li>
+                                <li class="admin-nav-item">
+                                    <a href="#" class="admin-nav-link" data-admin-tab="settings">
+                                        <i class="fas fa-cog"></i>
+                                        <span>الإعدادات</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div class="admin-sidebar-footer">
+                            <button type="button" class="admin-sidebar-logout" id="admin-logout-btn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>تسجيل الخروج</span>
+                            </button>
+                        </div>
+                    </aside>
+                    
+                    <!-- Admin Main Content -->
+                    <div class="admin-main">
+                        <!-- Admin Header -->
+                        <header class="admin-header">
+                            <button type="button" class="admin-sidebar-toggle" id="admin-sidebar-toggle" aria-label="تبديل القائمة">
+                                <i class="fas fa-bars"></i>
+                            </button>
+                            <h2 class="admin-header-title" id="admin-header-title">لوحة المؤشرات</h2>
+                            <div class="admin-header-actions">
+                                <div class="admin-user">
+                                    <span class="admin-user-name" id="admin-user-name">الأستاذ يوسف علي</span>
+                                    <div class="admin-user-avatar">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+                        
+                        <!-- Admin Dashboard Tab -->
+                        <div id="admin-tab-dashboard" class="admin-tab active">
+                            <div class="admin-stats-grid">
+                                <div class="admin-stat-card">
+                                    <div class="admin-stat-icon admin-stat-icon--blue">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="admin-stat-info">
+                                        <span class="admin-stat-value" id="admin-stat-students">0</span>
+                                        <span class="admin-stat-label">طالب مسجل</span>
+                                    </div>
+                                </div>
+                                <div class="admin-stat-card">
+                                    <div class="admin-stat-icon admin-stat-icon--green">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <div class="admin-stat-info">
+                                        <span class="admin-stat-value" id="admin-stat-lessons">0</span>
+                                        <span class="admin-stat-label">درس منشور</span>
+                                    </div>
+                                </div>
+                                <div class="admin-stat-card">
+                                    <div class="admin-stat-icon admin-stat-icon--gold">
+                                        <i class="fas fa-question-circle"></i>
+                                    </div>
+                                    <div class="admin-stat-info">
+                                        <span class="admin-stat-value" id="admin-stat-quizzes">0</span>
+                                        <span class="admin-stat-label">اختبار</span>
+                                    </div>
+                                </div>
+                                <div class="admin-stat-card">
+                                    <div class="admin-stat-icon admin-stat-icon--purple">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </div>
+                                    <div class="admin-stat-info">
+                                        <span class="admin-stat-value" id="admin-stat-submissions">0</span>
+                                        <span class="admin-stat-label">محاولة اختبار</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="admin-section">
+                                <h3 class="admin-section-title">أحدث النشاطات</h3>
+                                <div class="admin-activity-list" id="admin-activity-list">
+                                    <div class="admin-activity-empty">لا توجد نشاطات حديثة</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Lessons Tab -->
+                        <div id="admin-tab-lessons" class="admin-tab" hidden>
+                            <div class="admin-section-header">
+                                <h3 class="admin-section-title">إدارة الدروس</h3>
+                                <button type="button" class="btn btn--primary" id="admin-new-lesson-btn">
+                                    <i class="fas fa-plus"></i>
+                                    <span>درس جديد</span>
+                                </button>
+                            </div>
+                            <div class="admin-table-wrapper">
+                                <table class="admin-table" id="admin-lessons-table">
+                                    <thead>
+                                        <tr>
+                                            <th>الدرس</th>
+                                            <th>المرحلة</th>
+                                            <th>الصف</th>
+                                            <th>التاريخ</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-lessons-tbody">
+                                        <!-- Rows injected dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Quizzes Tab -->
+                        <div id="admin-tab-quizzes" class="admin-tab" hidden>
+                            <div class="admin-section-header">
+                                <h3 class="admin-section-title">إدارة الاختبارات</h3>
+                                <button type="button" class="btn btn--primary" id="admin-new-quiz-btn">
+                                    <i class="fas fa-plus"></i>
+                                    <span>اختبار جديد</span>
+                                </button>
+                            </div>
+                            <div class="admin-table-wrapper">
+                                <table class="admin-table" id="admin-quizzes-table">
+                                    <thead>
+                                        <tr>
+                                            <th>الدرس</th>
+                                            <th>عدد الأسئلة</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-quizzes-tbody">
+                                        <!-- Rows injected dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Students Tab -->
+                        <div id="admin-tab-students" class="admin-tab" hidden>
+                            <div class="admin-section-header">
+                                <h3 class="admin-section-title">الطلاب المسجلين</h3>
+                            </div>
+                            <div class="admin-table-wrapper">
+                                <table class="admin-table" id="admin-students-table">
+                                    <thead>
+                                        <tr>
+                                            <th>الاسم</th>
+                                            <th>البريد</th>
+                                            <th>المرحلة</th>
+                                            <th>تاريخ التسجيل</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-students-tbody">
+                                        <!-- Rows injected dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Submissions Tab -->
+                        <div id="admin-tab-submissions" class="admin-tab" hidden>
+                            <div class="admin-section-header">
+                                <h3 class="admin-section-title">نتائج الاختبارات</h3>
+                            </div>
+                            <div class="admin-table-wrapper">
+                                <table class="admin-table" id="admin-submissions-table">
+                                    <thead>
+                                        <tr>
+                                            <th>الطالب</th>
+                                            <th>الدرس</th>
+                                            <th>النتيجة</th>
+                                            <th>التاريخ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-submissions-tbody">
+                                        <!-- Rows injected dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Settings Tab -->
+                        <div id="admin-tab-settings" class="admin-tab" hidden>
+                            <div class="admin-section">
+                                <h3 class="admin-section-title">إعدادات المنصة</h3>
+                                <div class="admin-settings-form">
+                                    <div class="form-group">
+                                        <label class="form-label">اسم المنصة</label>
+                                        <input type="text" class="form-input" value="Y_EDUX" disabled>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">رقم التواصل</label>
+                                        <input type="text" class="form-input" value="+201034288343" disabled>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">رابط الفيسبوك</label>
+                                        <input type="text" class="form-input" value="https://www.facebook.com/MR.Youssef.ali.sayed" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: STUDENT DASHBOARD                                 -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-dashboard" class="view view--dashboard" hidden>
+                <div class="page-header page-header--dashboard">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">لوحة التحكم</h1>
+                        <p class="page-header-subtitle" id="dashboard-welcome">أهلاً بك، طالبنا العزيز</p>
+                    </div>
+                </div>
+                <div class="section-container">
+                    <!-- Dashboard Stats -->
+                    <div class="dashboard-stats-grid">
+                        <div class="dashboard-stat-card">
+                            <div class="dashboard-stat-icon dashboard-stat-icon--blue">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="dashboard-stat-info">
+                                <span class="dashboard-stat-value" id="dashboard-completed-lessons">0</span>
+                                <span class="dashboard-stat-label">درس مكتمل</span>
+                            </div>
+                        </div>
+                        <div class="dashboard-stat-card">
+                            <div class="dashboard-stat-icon dashboard-stat-icon--green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="dashboard-stat-info">
+                                <span class="dashboard-stat-value" id="dashboard-passed-quizzes">0</span>
+                                <span class="dashboard-stat-label">اختبار مجتاز</span>
+                            </div>
+                        </div>
+                        <div class="dashboard-stat-card">
+                            <div class="dashboard-stat-icon dashboard-stat-icon--gold">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="dashboard-stat-info">
+                                <span class="dashboard-stat-value" id="dashboard-avg-score">0%</span>
+                                <span class="dashboard-stat-label">متوسط النتيجة</span>
+                            </div>
+                        </div>
+                        <div class="dashboard-stat-card">
+                            <div class="dashboard-stat-icon dashboard-stat-icon--purple">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="dashboard-stat-info">
+                                <span class="dashboard-stat-value" id="dashboard-streak">0</span>
+                                <span class="dashboard-stat-label">أيام متتالية</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Continue Learning -->
+                    <div class="dashboard-section">
+                        <h3 class="dashboard-section-title">
+                            <i class="fas fa-play-circle"></i>
+                            أكمل تعلمك
+                        </h3>
+                        <div class="continue-learning-card" id="continue-learning-card">
+                            <div class="continue-learning-info">
+                                <span class="continue-learning-label">آخر درس شاهدته</span>
+                                <h4 class="continue-learning-title" id="continue-lesson-title">لم تبدأ أي درس بعد</h4>
+                                <div class="continue-learning-progress">
+                                    <div class="continue-progress-track">
+                                        <div class="continue-progress-fill" id="continue-progress-fill" style="width: 0%"></div>
+                                    </div>
+                                    <span class="continue-progress-text" id="continue-progress-text">0%</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn--primary" id="continue-lesson-btn" data-navigate="lessons">
+                                <span>ابدأ التعلم</span>
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- My Lessons -->
+                    <div class="dashboard-section">
+                        <h3 class="dashboard-section-title">
+                            <i class="fas fa-book"></i>
+                            دروسي
+                        </h3>
+                        <div class="dashboard-lessons-grid" id="dashboard-lessons-grid">
+                            <!-- Lessons injected dynamically -->
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Quizzes -->
+                    <div class="dashboard-section">
+                        <h3 class="dashboard-section-title">
+                            <i class="fas fa-clipboard-check"></i>
+                            اختباراتي الأخيرة
+                        </h3>
+                        <div class="dashboard-quizzes-list" id="dashboard-quizzes-list">
+                            <!-- Quizzes injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: USER PROFILE                                      -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-profile" class="view view--profile" hidden>
+                <div class="section-container section-container--narrow">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar-wrapper">
+                                <div class="profile-avatar" id="profile-avatar">
+                                    <img src="" alt="" id="profile-avatar-img" hidden>
+                                    <div class="profile-avatar-placeholder" id="profile-avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <button type="button" class="profile-avatar-edit" id="profile-avatar-edit">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                            <h2 class="profile-name" id="profile-name">اسم المستخدم</h2>
+                            <span class="profile-role" id="profile-role">طالب</span>
+                        </div>
+                        <div class="profile-body">
+                            <form id="profile-form" class="profile-form">
+                                <div class="form-group">
+                                    <label class="form-label">الاسم الكامل</label>
+                                    <input type="text" id="profile-fullname" class="form-input" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" id="profile-email" class="form-input" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">رقم الهاتف</label>
+                                    <input type="tel" id="profile-phone" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">المرحلة الدراسية</label>
+                                    <select id="profile-stage" class="form-select">
+                                        <option value="prep1">الصف الأول الإعدادي</option>
+                                        <option value="prep2">الصف الثاني الإعدادي</option>
+                                        <option value="prep3">الصف الثالث الإعدادي</option>
+                                        <option value="sec1">الصف الأول الثانوي</option>
+                                        <option value="sec2">الصف الثاني الثانوي</option>
+                                        <option value="sec3">الصف الثالث الثانوي</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn--primary btn--block">
+                                    <i class="fas fa-save"></i>
+                                    <span>حفظ التغييرات</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: ABOUT PAGE                                        -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-about" class="view view--about" hidden>
+                <div class="page-header">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">عن المنصة</h1>
+                        <p class="page-header-subtitle">تعرف على Y_EDUX ورؤيتنا</p>
+                    </div>
+                </div>
+                <div class="section-container section-container--narrow">
+                    <div class="about-content">
+                        <div class="about-block reveal-on-scroll">
+                            <h2 class="about-title">رؤيتنا</h2>
+                            <p class="about-text">نؤمن في Y_EDUX أن التعليم يجب أن يكون رحلة ممتعة ومثيرة، وليس مجرد واجب. نسعى لتقديم محتوى تعليمي عالي الجودة يجمع بين العمق المعرفي والتفاعل التكنولوجي.</p>
+                        </div>
+                        <div class="about-block reveal-on-scroll">
+                            <h2 class="about-title">رسالتنا</h2>
+                            <p class="about-text">تمكين كل طالب من تحقيق إمكاناته الكاملة في مادتي الدراسات الاجتماعية والتاريخ من خلال توفير بيئة تعليمية تفاعلية تجمع بين الشرح المبسط والتقنيات الحديثة.</p>
+                        </div>
+                        <div class="about-block reveal-on-scroll">
+                            <h2 class="about-title">مؤسس المنصة</h2>
+                            <div class="about-founder">
+                                <div class="founder-avatar">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div class="founder-info">
+                                    <h3 class="founder-name">الأستاذ / يوسف علي</h3>
+                                    <p class="founder-title">مؤسس ومطور منصة Y_EDUX</p>
+                                    <p class="founder-bio">مدرس متخصص في الدراسات الاجتماعية والتاريخ، يقدم خبرة واسعة في تبسيط المفاهيم التاريخية والجغرافية.</p>
+                                    <div class="founder-contact">
+                                        <a href="https://wa.me/201034288343" target="_blank" rel="noopener noreferrer" class="founder-contact-link founder-contact-link--whatsapp">
+                                            <i class="fab fa-whatsapp"></i>
+                                            <span>+201034288343</span>
+                                        </a>
+                                        <a href="https://www.facebook.com/MR.Youssef.ali.sayed" target="_blank" rel="noopener noreferrer" class="founder-contact-link founder-contact-link--facebook">
+                                            <i class="fab fa-facebook"></i>
+                                            <span>MR.Youssef.ali.sayed</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: CONTACT PAGE                                      -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-contact" class="view view--contact" hidden>
+                <div class="page-header">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">تواصل معنا</h1>
+                        <p class="page-header-subtitle">نحن هنا لمساعدتك</p>
+                    </div>
+                </div>
+                <div class="section-container section-container--narrow">
+                    <div class="contact-content">
+                        <div class="contact-info-cards">
+                            <div class="contact-info-card">
+                                <div class="contact-info-icon contact-info-icon--whatsapp">
+                                    <i class="fab fa-whatsapp"></i>
+                                </div>
+                                <h3 class="contact-info-title">واتساب</h3>
+                                <p class="contact-info-value">+201034288343</p>
+                                <a href="https://wa.me/201034288343" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--sm">
+                                    <span>تواصل الآن</span>
+                                </a>
+                            </div>
+                            <div class="contact-info-card">
+                                <div class="contact-info-icon contact-info-icon--facebook">
+                                    <i class="fab fa-facebook"></i>
+                                </div>
+                                <h3 class="contact-info-title">فيسبوك</h3>
+                                <p class="contact-info-value">MR.Youssef.ali.sayed</p>
+                                <a href="https://www.facebook.com/MR.Youssef.ali.sayed" target="_blank" rel="noopener noreferrer" class="btn btn--facebook btn--sm">
+                                    <span>زيارة الصفحة</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: SETTINGS                                          -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-settings" class="view view--settings" hidden>
+                <div class="page-header">
+                    <div class="page-header-bg"></div>
+                    <div class="page-header-content">
+                        <h1 class="page-header-title">الإعدادات</h1>
+                        <p class="page-header-subtitle">تخصيص تجربتك</p>
+                    </div>
+                </div>
+                <div class="section-container section-container--narrow">
+                    <div class="settings-card">
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">
+                                <i class="fas fa-palette"></i>
+                                المظهر
+                            </h3>
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <span class="settings-item-label">الوضع الداكن</span>
+                                    <span class="settings-item-desc">تفعيل المظهر الداكن للمنصة</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settings-dark-mode">
+                                    <span class="toggle-switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="settings-divider"></div>
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">
+                                <i class="fas fa-bell"></i>
+                                الإشعارات
+                            </h3>
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <span class="settings-item-label">إشعارات الدروس الجديدة</span>
+                                    <span class="settings-item-desc">إشعار عند نشر درس جديد</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settings-lesson-notifications" checked>
+                                    <span class="toggle-switch-slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <span class="settings-item-label">إشعارات الاختبارات</span>
+                                    <span class="settings-item-desc">إشعار بتذكير الاختبارات</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settings-quiz-notifications" checked>
+                                    <span class="toggle-switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="settings-divider"></div>
+                        <div class="settings-section">
+                            <h3 class="settings-section-title">
+                                <i class="fas fa-shield-alt"></i>
+                                الأمان
+                            </h3>
+                            <div class="settings-item settings-item--action">
+                                <button type="button" class="btn btn--secondary btn--sm" id="settings-change-password">
+                                    <i class="fas fa-lock"></i>
+                                    <span>تغيير كلمة المرور</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ════════════════════════════════════════════════════════ -->
+            <!-- VIEW: 404 / NOT FOUND                                   -->
+            <!-- ════════════════════════════════════════════════════════ -->
+            <section id="view-404" class="view view--404" hidden>
+                <div class="not-found">
+                    <div class="not-found-icon">
+                        <i class="fas fa-compass"></i>
+                    </div>
+                    <h1 class="not-found-title">404</h1>
+                    <h2 class="not-found-subtitle">الصفحة غير موجودة</h2>
+                    <p class="not-found-desc">يبدو أن الصفحة التي تبحث عنها غير موجودة أو تم نقلها.</p>
+                    <a href="#" class="btn btn--primary" data-navigate="home">
+                        <i class="fas fa-home"></i>
+                        <span>العودة للرئيسية</span>
+                    </a>
+                </div>
+            </section>
+            
+        </main>
+        
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- MAIN FOOTER                                               -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <footer id="main-footer" class="main-footer">
+            <div class="footer-container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <div class="footer-logo">
+                            <div class="logo-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <span class="footer-logo-text">Y_EDUX</span>
+                        </div>
+                        <p class="footer-desc">منصة تعليمية متكاملة للدراسات الاجتماعية والتاريخ، founded ومطورة بواسطة الأستاذ يوسف علي.</p>
+                        <div class="footer-social">
+                            <a href="https://wa.me/201034288343" target="_blank" rel="noopener noreferrer" class="footer-social-link footer-social-link--whatsapp" aria-label="واتساب">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            <a href="https://www.facebook.com/MR.Youssef.ali.sayed" target="_blank" rel="noopener noreferrer" class="footer-social-link footer-social-link--facebook" aria-label="فيسبوك">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="footer-links-col">
+                        <h4 class="footer-links-title">روابط سريعة</h4>
+                        <ul class="footer-links-list">
+                            <li><a href="#" data-navigate="home">الرئيسية</a></li>
+                            <li><a href="#" data-navigate="lessons">الدروس</a></li>
+                            <li><a href="#" data-navigate="timeline">حائط الزمن</a></li>
+                            <li><a href="#" data-navigate="parent">ولي الأمر</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-links-col">
+                        <h4 class="footer-links-title">المزيد</h4>
+                        <ul class="footer-links-list">
+                            <li><a href="#" data-navigate="about">عن المنصة</a></li>
+                            <li><a href="#" data-navigate="contact">تواصل معنا</a></li>
+                            <li><a href="#" data-navigate="settings">الإعدادات</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-links-col">
+                        <h4 class="footer-links-title">التواصل</h4>
+                        <ul class="footer-contact-list">
+                            <li>
+                                <i class="fab fa-whatsapp"></i>
+                                <span>+201034288343</span>
+                            </li>
+                            <li>
+                                <i class="fab fa-facebook"></i>
+                                <span>MR.Youssef.ali.sayed</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-divider"></div>
+                <div class="footer-bottom">
+                    <p class="footer-copyright">
+                        جميع الحقوق والملكية الفكرية محفوظة لمنصة Y_EDUX &copy; 2026 | فكرة، تصميم، وتطوير الأستاذ يوسف علي
+                    </p>
+                </div>
+            </div>
+        </footer>
+        
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- LESSON EDITOR MODAL (Admin - Create/Edit Lesson)            -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="lesson-editor-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lesson-editor-title" hidden>
+        <div class="modal-container modal-container--lg">
+            <div class="modal-header">
+                <h3 id="lesson-editor-title" class="modal-title">درس جديد</h3>
+                <button type="button" class="modal-close-btn" data-modal-close aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="lesson-editor-form" class="lesson-editor-form" novalidate>
+                    <div class="form-row form-row--2col">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-lesson-stage">المرحلة الدراسية *</label>
+                            <select id="edit-lesson-stage" class="form-select" required>
+                                <option value="" disabled selected>اختر المرحلة</option>
+                                <option value="prep">المرحلة الإعدادية</option>
+                                <option value="secondary">المرحلة الثانوية</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-lesson-grade">الصف الدراسي *</label>
+                            <select id="edit-lesson-grade" class="form-select" required>
+                                <option value="" disabled selected>اختر الصف</option>
+                                <option value="prep1">الأول الإعدادي</option>
+                                <option value="prep2">الثاني الإعدادي</option>
+                                <option value="prep3">الثالث الإعدادي</option>
+                                <option value="sec1">الأول الثانوي</option>
+                                <option value="sec2">الثاني الثانوي</option>
+                                <option value="sec3">الثالث الثانوي</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-lesson-title">عنوان الدرس *</label>
+                        <input type="text" id="edit-lesson-title" class="form-input" placeholder="أدخل عنوان الدرس" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-lesson-subtitle">العنوان الفرعي</label>
+                        <input type="text" id="edit-lesson-subtitle" class="form-input" placeholder="عنوان فرعي أو وصف مختصر">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-lesson-video">رابط الفيديو (YouTube/Vimeo)</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-link form-input-icon"></i>
+                            <input type="url" id="edit-lesson-video" class="form-input" placeholder="https://www.youtube.com/embed/...">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-lesson-content">محتوى الدرس *</label>
+                        <div class="rich-editor-toolbar" id="editor-toolbar">
+                            <button type="button" class="editor-toolbar-btn" data-command="bold" title="عريض">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button type="button" class="editor-toolbar-btn" data-command="italic" title="مائل">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button type="button" class="editor-toolbar-btn" data-command="underline" title="تسطير">
+                                <i class="fas fa-underline"></i>
+                            </button>
+                            <span class="editor-toolbar-divider"></span>
+                            <button type="button" class="editor-toolbar-btn" data-command="justifyRight" title="محاذاة لليمين">
+                                <i class="fas fa-align-right"></i>
+                            </button>
+                            <button type="button" class="editor-toolbar-btn" data-command="justifyCenter" title="توسيط">
+                                <i class="fas fa-align-center"></i>
+                            </button>
+                            <button type="button" class="editor-toolbar-btn" data-command="insertUnorderedList" title="قائمة نقطية">
+                                <i class="fas fa-list-ul"></i>
+                            </button>
+                            <button type="button" class="editor-toolbar-btn" data-command="insertOrderedList" title="قائمة رقمية">
+                                <i class="fas fa-list-ol"></i>
+                            </button>
+                            <span class="editor-toolbar-divider"></span>
+                            <button type="button" class="editor-toolbar-btn" data-command="h2" title="عنوان">
+                                <i class="fas fa-heading"></i>
+                            </button>
+                            <button type="button" class="editor-toolbar-btn" data-command="p" title="فقرة">
+                                <i class="fas fa-paragraph"></i>
+                            </button>
+                        </div>
+                        <div id="edit-lesson-content" class="rich-editor-content" contenteditable="true" placeholder="اكتب محتوى الدرس هنا..."></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-lesson-timeline">أحداث زمنية (JSON - اختياري)</label>
+                        <textarea id="edit-lesson-timeline" class="form-textarea form-textarea--code" rows="4" placeholder='[{&quot;year&quot;:&quot;1922&quot;,&quot;title&quot;:&quot;حدث&quot;,&quot;desc&quot;:&quot;وصف&quot;}]'></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--secondary" data-modal-close>إلغاء</button>
+                <button type="button" class="btn btn--primary" id="lesson-save-btn">
+                    <i class="fas fa-save"></i>
+                    <span>حفظ الدرس</span>
+                </button>
+                <button type="button" class="btn btn--success" id="lesson-publish-btn">
+                    <i class="fas fa-globe"></i>
+                    <span>نشر مباشر</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- QUIZ EDITOR MODAL (Admin - Create/Edit Quiz)                -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="quiz-editor-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quiz-editor-title" hidden>
+        <div class="modal-container modal-container--lg">
+            <div class="modal-header">
+                <h3 id="quiz-editor-title" class="modal-title">محرر الاختبار</h3>
+                <button type="button" class="modal-close-btn" data-modal-close aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="quiz-editor-form" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-quiz-lesson">الدرس المرتبط *</label>
+                        <select id="edit-quiz-lesson" class="form-select" required>
+                            <option value="" disabled selected>اختر الدرس</option>
+                            <!-- Options injected dynamically -->
+                        </select>
+                    </div>
+                    <div class="quiz-questions-area" id="quiz-questions-area">
+                        <div class="quiz-question-card" data-question-index="0">
+                            <div class="quiz-question-header">
+                                <h4 class="quiz-question-number">سؤال 1</h4>
+                                <button type="button" class="quiz-question-remove" data-remove-question title="حذف السؤال">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">نص السؤال *</label>
+                                <input type="text" class="form-input quiz-question-text" placeholder="أدخل نص السؤال" required>
+                            </div>
+                            <div class="quiz-options-grid-editor">
+                                <div class="quiz-option-editor">
+                                    <span class="quiz-option-label">أ</span>
+                                    <input type="text" class="form-input quiz-option-input" placeholder="الاختيار الأول" required>
+                                </div>
+                                <div class="quiz-option-editor">
+                                    <span class="quiz-option-label">ب</span>
+                                    <input type="text" class="form-input quiz-option-input" placeholder="الاختيار الثاني" required>
+                                </div>
+                                <div class="quiz-option-editor">
+                                    <span class="quiz-option-label">ج</span>
+                                    <input type="text" class="form-input quiz-option-input" placeholder="الاختيار الثالث" required>
+                                </div>
+                                <div class="quiz-option-editor">
+                                    <span class="quiz-option-label">د</span>
+                                    <input type="text" class="form-input quiz-option-input" placeholder="الاختيار الرابع" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الإجابة الصحيحة *</label>
+                                <div class="quiz-correct-options">
+                                    <label class="quiz-correct-option">
+                                        <input type="radio" name="correct-0" value="0" required>
+                                        <span>أ</span>
+                                    </label>
+                                    <label class="quiz-correct-option">
+                                        <input type="radio" name="correct-0" value="1" required>
+                                        <span>ب</span>
+                                    </label>
+                                    <label class="quiz-correct-option">
+                                        <input type="radio" name="correct-0" value="2" required>
+                                        <span>ج</span>
+                                    </label>
+                                    <label class="quiz-correct-option">
+                                        <input type="radio" name="correct-0" value="3" required>
+                                        <span>د</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn--secondary btn--block" id="quiz-add-question-btn">
+                        <i class="fas fa-plus"></i>
+                        <span>إضافة سؤال جديد</span>
+                    </button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--secondary" data-modal-close>إلغاء</button>
+                <button type="button" class="btn btn--primary" id="quiz-save-btn">
+                    <i class="fas fa-save"></i>
+                    <span>حفظ الاختبار</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- FLOATING ACTION BUTTONS                                     -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="fab-container" id="fab-container">
+        <button type="button" class="fab fab--ai" id="fab-ai" aria-label="المساعد الذكي">
+            <i class="fas fa-robot"></i>
+            <span class="fab-tooltip">المساعد الذكي</span>
+        </button>
+    </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- BACK TO TOP BUTTON                                          -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="العودة للأعلى">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- JAVASCRIPT MODULES (Loaded as ES Modules)                   -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <script type="module" src="./js/firebase-config.js"></script>
+    <script type="module" src="./js/state-manager.js"></script>
+    <script type="module" src="./js/ui-effects.js"></script>
+    <script type="module" src="./js/auth.js"></script>
+    <script type="module" src="./js/admin.js"></script>
+    <script type="module" src="./js/student.js"></script>
+    <script type="module" src="./js/parent.js"></script>
+    <script type="module" src="./js/quiz-engine.js"></script>
+    <script type="module" src="./js/timeline.js"></script>
+    <script type="module" src="./js/app.js"></script>
+    
+</body>
+</html>
